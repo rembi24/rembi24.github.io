@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ремби — Стройматериалы по кодам 1С и проверенные мастера | Кропоткин</title>
+    <style>
+        :root {
+            --bg-main: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --slate-900: #0F172A;
+            --slate-800: #1E293B;
+            --slate-600: #475569;
+            --slate-500: #64748B;
+            --slate-200: #E2E8F0;
+            --orange-500: #F97316;
+            --orange-600: #EA580C;
+            --orange-50: #FFF7ED;
+            --emerald-600: #059669;
+            --emerald-50: #ECFDF5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg-main); color: var(--slate-900); line-height: 1.45; }
+        
+        /* Шапка */
+        header { background: var(--slate-900); color: #fff; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 12px; }
+        .header-inner { display: flex; justify-content: space-between; align-items: center; height: 60px; gap: 8px; }
+        .logo-box { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; color: #fff; }
+        .logo-title { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+        .logo-title span { color: var(--orange-500); }
+        .city-select { background: var(--slate-800); color: #fff; border: 1px solid #334155; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .btn-master-top { background: var(--orange-500); color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; }
+        .btn-master-top:hover { background: var(--orange-600); }
+
+        /* Верхний поиск материалов */
+        .search-hero { background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color: #fff; padding: 20px 0 24px; border-bottom: 3px solid var(--orange-500); }
+        .search-hero h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+        .search-hero p { font-size: 13px; color: #CBD5E1; margin-bottom: 14px; }
+        .search-bar { display: flex; gap: 8px; position: relative; }
+        .search-input { flex: 1; padding: 13px 16px; border-radius: 12px; border: 2px solid transparent; font-size: 15px; outline: none; background: #fff; color: var(--slate-900); }
+        .search-input:focus { border-color: var(--orange-500); }
+        .search-clear { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: #E2E8F0; border: none; width: 24px; height: 24px; border-radius: 50%; font-size: 12px; cursor: pointer; display: none; }
+        
+        /* Результаты живого поиска */
+        .search-results-box { background: #fff; color: var(--slate-900); border-radius: 12px; margin-top: 10px; padding: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: none; }
+        .res-item { border-bottom: 1px solid var(--slate-200); padding: 10px 0; }
+        .res-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .res-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+        .offer-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-main); padding: 7px 10px; border-radius: 8px; margin-bottom: 4px; font-size: 13px; gap: 6px; flex-wrap: wrap; }
+        .offer-best { background: var(--emerald-50); border: 1px solid #A7F3D0; }
+        .code-badge { background: var(--slate-900); color: #fff; font-family: monospace; font-size: 12px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+        .best-tag { background: var(--emerald-600); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+
+        /* Двухколоночная сетка: 1/3 Базы слева, 2/3 Категории мастеров справа */
+        .split-section { display: flex; gap: 10px; margin-top: 18px; align-items: flex-start; }
+        .col-bases { width: 34%; flex-shrink: 0; }
+        .col-masters { width: 66%; flex-grow: 1; }
+        .col-header { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; color: var(--slate-600); margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
+
+        /* Карточки стройбаз (1/3 ширины) */
+        .base-card { background: var(--bg-card); border: 1px solid var(--slate-200); border-radius: 12px; padding: 10px 8px; margin-bottom: 8px; cursor: pointer; transition: 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .base-card:hover, .base-card:active { border-color: var(--orange-500); background: var(--orange-50); }
+        .base-name { font-size: 13px; font-weight: 800; color: var(--slate-900); line-height: 1.2; margin-bottom: 4px; }
+        .base-addr { font-size: 11px; color: var(--slate-500); line-height: 1.25; }
+        .base-hint { font-size: 10px; color: var(--orange-600); font-weight: 700; margin-top: 5px; }
+
+        /* Карточки категорий мастеров (2/3 ширины) */
+        .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        @media (max-width: 480px) {
+            .cat-grid { grid-template-columns: 1fr; }
+        }
+        .cat-card { background: var(--bg-card); border: 1px solid var(--slate-200); border-radius: 12px; padding: 12px; cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .cat-card:hover, .cat-card:active { border-color: var(--orange-500); transform: translateY(-1px); }
+        .cat-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .cat-icon { font-size: 20px; }
+        .cat-title { font-size: 14px; font-weight: 800; color: var(--slate-900); line-height: 1.2; }
+        .cat-sub { font-size: 11px; color: var(--slate-500); }
+        .cat-link { font-size: 11px; font-weight: 700; color: var(--orange-600); margin-top: 6px; }
+
+        /* Нижний калькулятор сравнения цен по списку */
+        .calc-section { background: var(--bg-card); border: 1px solid var(--slate-200); border-radius: 16px; padding: 18px; margin-top: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+        .calc-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+        .calc-desc { font-size: 13px; color: var(--slate-600); margin-bottom: 14px; }
+        .calc-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .calc-select { flex: 1; min-width: 200px; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 14px; background: #fff; }
+        .calc-qty { width: 85px; padding: 10px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 14px; text-align: center; }
+        .btn-add { background: var(--slate-900); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .btn-add:hover { background: var(--slate-800); }
+        
+        .smeta-list { margin-bottom: 14px; }
+        .smeta-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg-main); border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
+        .btn-del { background: none; border: none; color: #EF4444; font-weight: 700; cursor: pointer; padding: 2px 6px; }
+
+        .compare-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+        .store-result { border: 1px solid var(--slate-200); border-radius: 12px; padding: 14px; background: #fff; }
+        .store-result.winner { border: 2px solid var(--emerald-600); background: var(--emerald-50); }
+        .store-res-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .store-total { font-size: 18px; font-weight: 900; color: var(--slate-900); }
+        .store-codes { font-size: 12px; color: var(--slate-600); border-top: 1px dashed #CBD5E1; padding-top: 8px; margin-top: 8px; }
+
+        /* Экран категории мастеров */
+        .view-hidden { display: none !important; }
+        .back-btn { background: none; border: none; color: var(--slate-600); font-weight: 700; font-size: 14px; cursor: pointer; padding: 14px 0; display: inline-flex; align-items: center; gap: 6px; }
+        .back-btn:hover { color: var(--orange-600); }
+        .cat-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; align-items: start; }
+        @media (max-width: 768px) {
+            .cat-layout { grid-template-columns: 1fr; }
+        }
+        .tender-box { background: #fff; border: 2px solid #FED7AA; border-radius: 16px; padding: 16px; }
+        .form-group { margin-bottom: 10px; }
+        .form-label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--slate-800); }
+        .form-control { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 14px; }
+        .btn-orange { width: 100%; background: var(--orange-500); color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; }
+        .btn-orange:hover { background: var(--orange-600); }
+
+        .master-card { background: #fff; border: 1px solid var(--slate-200); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+        .m-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .m-name { font-size: 16px; font-weight: 800; }
+        .m-badge { background: var(--emerald-50); color: var(--emerald-600); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+        .m-rating { color: #D97706; font-weight: 800; font-size: 15px; text-align: right; }
+        .m-desc { font-size: 13px; color: var(--slate-600); margin: 8px 0; }
+        .m-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .btn-dark { background: var(--slate-900); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .btn-phone { background: var(--bg-main); color: var(--slate-900); border: 1px solid var(--slate-200); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; }
+
+        /* Модальные окна */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .modal-card { background: #fff; border-radius: 16px; max-width: 460px; width: 100%; padding: 20px; position: relative; max-height: 85vh; overflow-y: auto; }
+        .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 20px; font-weight: 700; color: var(--slate-500); cursor: pointer; }
+
+        footer { text-align: center; font-size: 11px; color: var(--slate-500); padding: 24px 12px; margin-top: 28px; border-top: 1px solid var(--slate-200); }
+        /* Защита Honeypot */
+        .hp-field { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- ШАПКА С ЛОГОТИПОМ РЕМБИ -->
+    <header>
+        <div class="container header-inner">
+            <div class="logo-box" onclick="showHome()">
+                <!-- Оригинальный векторный логотип Rembi -->
+                <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="40" height="40" rx="10" fill="#F97316"/>
+                    <path d="M11 29V11H21.5C25.5 11 28 13.3 28 16.8C28 19.6 26.3 21.6 23.6 22.3L28.5 29H23.2L18.9 22.8H15.5V29H11ZM15.5 19.2H21C22.8 19.2 23.8 18.2 23.8 16.8C23.8 15.4 22.8 14.5 21 14.5H15.5V19.2Z" fill="#FFFFFF"/>
+                    <rect x="29" y="11" width="2" height="18" rx="1" fill="#0F172A"/>
+                </svg>
+                <div>
+                    <div class="logo-title">Рем<span>би</span></div>
+                </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+                <select id="city-selector" class="city-select" onchange="changeCity()">
+                    <option value="Кропоткин">📍 г. Кропоткин</option>
+                    <option value="Армавир">📍 г. Армавир (скоро)</option>
+                    <option value="Гулькевичи">📍 г. Гулькевичи (скоро)</option>
+                </select>
+                <a href="https://t.me/" target="_blank" class="btn-master-top">Я мастер</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ГОСТЕВАЯ (ГЛАВНАЯ) СТРАНИЦА -->
+    <div id="home-view">
+        <!-- Верхний поиск материалов по кодам 1С -->
+        <section class="search-hero">
+            <div class="container">
+                <h1>Стройматериалы с кодами 1С и мастера — <span id="city-label">Кропоткин</span></h1>
+                <p>Узнайте заранее точную цену и код товара для кассы на стройбазах города без очередей</p>
+                
+                <div class="search-bar">
+                    <input type="text" id="material-search" class="search-input" placeholder="Введите товар: цемент, гипсокартон, профиль, кабель..." oninput="handleSearch()">
+                    <button id="clear-btn" class="search-clear" onclick="clearSearch()">✕</button>
+                </div>
+
+                <!-- Выпадающие результаты поиска -->
+                <div id="search-results" class="search-results-box"></div>
+            </div>
+        </section>
+
+        <div class="container">
+            <!-- ДВУХКОЛОНОЧНАЯ СЕТКА: 1/3 Базы слева, 2/3 Категории мастеров справа -->
+            <div class="split-section">
+                
+                <!-- ЛЕВАЯ КОЛОНКА (1/3 ширины): Строительные базы и магазины -->
+                <aside class="col-bases">
+                    <div class="col-header">🏪 Базы и магазины</div>
+                    <div id="bases-list">
+                        <!-- Заполняется из JS -->
+                    </div>
+                </aside>
+
+                <!-- ПРАВАЯ КОЛОНКА (2/3 ширины): Категории мастеров -->
+                <main class="col-masters">
+                    <div class="col-header">👷 Категории мастеров</div>
+                    <div class="cat-grid" id="categories-grid">
+                        <!-- Заполняется из JS -->
+                    </div>
+                </main>
+
+            </div>
+
+            <!-- НИЖНИЙ КАЛЬКУЛЯТОР СРАВНЕНИЯ ЦЕН ПО СПИСКУ -->
+            <section class="calc-section">
+                <div class="calc-title">🧮 Калькулятор сметы: где дешевле купить списком?</div>
+                <p class="calc-desc">Добавьте нужные материалы и количество — Ремби посчитает общую стоимость по каждой базе и выдаст готовые коды 1С для кассы.</p>
+
+                <div class="calc-controls">
+                    <select id="calc-product-select" class="calc-select">
+                        <!-- Заполняется товарами -->
+                    </select>
+                    <input type="number" id="calc-qty-input" class="calc-qty" value="1" min="1" max="999">
+                    <button class="btn-add" onclick="addToSmeta()">+ В список</button>
+                </div>
+
+                <div id="smeta-list" class="smeta-list"></div>
+                <div id="smeta-comparison" class="compare-cards"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ЭКРАН ВЫБРАННОЙ КАТЕГОРИИ МАСТЕРОВ -->
+    <div id="category-view" class="container view-hidden">
+        <button class="back-btn" onclick="showHome()">← Назад на главную Ремби</button>
+        <h2 id="cat-page-title" style="font-size:22px; font-weight:900; margin-bottom:14px;">Категория</h2>
+
+        <div class="cat-layout">
+            <!-- Форма общей заявки в категории -->
+            <div class="tender-box">
+                <div style="font-size:11px; font-weight:800; color:#EA580C; text-transform:uppercase; margin-bottom:4px;">Заявка всем мастерам категории</div>
+                <h3 style="font-size:17px; font-weight:800; margin-bottom:6px;">Опишите вашу задачу</h3>
+                <p style="font-size:12px; color:#64748B; margin-bottom:12px;">Свободные мастера Кропоткина в этой категории увидят заказ и предложат свою цену.</p>
+                
+                <form onsubmit="submitOrder(event, 'Общая заявка по категории')">
+                    <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label">Что нужно сделать и район города?</label>
+                        <textarea required rows="3" class="form-control" placeholder="Например: заменить смеситель и сифон на кухне, район Микрорайон..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ваш телефон или WhatsApp / Telegram</label>
+                        <input required type="text" class="form-control" placeholder="+7 (918) 000-00-00">
+                    </div>
+                    <button type="submit" class="btn-orange">Разместить задачу бесплатно</button>
+                </form>
+            </div>
+
+            <!-- Список мастеров с рейтингом -->
+            <div>
+                <div style="font-size:13px; font-weight:700; color:#64748B; margin-bottom:10px;">Проверенные мастера по рейтингу:</div>
+                <div id="masters-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Прайс конкретной базы -->
+    <div id="base-modal" class="modal-overlay view-hidden" onclick="closeModal('base-modal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('base-modal')">✕</button>
+            <h3 id="modal-base-title" style="font-size:18px; font-weight:800; margin-bottom:2px;">Название базы</h3>
+            <p id="modal-base-addr" style="font-size:12px; color:#64748B; margin-bottom:12px;">Адрес</p>
+            <div id="modal-base-items"></div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Личная заявка мастеру -->
+    <div id="direct-modal" class="modal-overlay view-hidden" onclick="closeModal('direct-modal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal('direct-modal')">✕</button>
+            <h3 style="font-size:18px; font-weight:800; margin-bottom:4px;">Личный заказ мастеру</h3>
+            <p id="direct-master-name" style="font-size:13px; font-weight:700; color:#EA580C; margin-bottom:12px;"></p>
+            <form onsubmit="submitOrder(event, 'Личный заказ мастеру')">
+                <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off">
+                <div class="form-group">
+                    <label class="form-label">Описание задачи</label>
+                    <textarea required rows="3" class="form-control" placeholder="Опишите объем работ и адрес..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ваш телефон</label>
+                    <input required type="text" class="form-control" placeholder="+7 (918) 000-00-00">
+                </div>
+                <button type="submit" class="btn-orange">Отправить лично мастеру</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 Ремби (Rembi) — единый сервис поиска стройматериалов по кодам 1С и проверенных мастеров. Информация носит справочный характер.
+    </footer>
+
+    <script>
+        // 1. БАЗА СТРОИТЕЛЬНЫХ МАГАЗИНОВ И БАЗ КРОПОТКИНА
+        const storesData = [
+            { id: "st1", name: "База СтройОпт", address: "ул. Промышленная, 14" },
+            { id: "st2", name: "Гермес-Строй", address: "ул. Шоссейная, 42" },
+            { id: "st3", name: "МастерДом", address: "ул. Красная, 185" },
+            { id: "st4", name: "Кровля и Металл", address: "пер. Восточный, 8" }
+        ];
+
+        // 2. БАЗА ТОВАРОВ С ЦЕНАМИ И КОДАМИ 1С ПО КАЖДОЙ БАЗЕ
+        const materialsData = [
+            {
+                id: "m1",
+                name: "Цемент М500 Д0 (мешок 50 кг)",
+                unit: "меш.",
+                offers: [
+                    { storeId: "st1", price: 465, code1c: "00-04512" },
+                    { storeId: "st2", price: 480, code1c: "10294" },
+                    { storeId: "st3", price: 495, code1c: "ЦМ-500" }
+                ]
+            },
+            {
+                id: "m2",
+                name: "Штукатурка гипсовая Волма Слой (30 кг)",
+                unit: "меш.",
+                offers: [
+                    { storeId: "st1", price: 440, code1c: "00-08119" },
+                    { storeId: "st2", price: 425, code1c: "20415" },
+                    { storeId: "st3", price: 455, code1c: "ШТ-014" }
+                ]
+            },
+            {
+                id: "m3",
+                name: "Гипсокартон влагостойкий 12.5 мм (2500х1200)",
+                unit: "лист",
+                offers: [
+                    { storeId: "st1", price: 410, code1c: "00-01902" },
+                    { storeId: "st2", price: 430, code1c: "30911" },
+                    { storeId: "st4", price: 405, code1c: "ГКЛ-12В" }
+                ]
+            },
+            {
+                id: "m4",
+                name: "Профиль потолочный ПП 60х27 (3 метра)",
+                unit: "шт.",
+                offers: [
+                    { storeId: "st1", price: 145, code1c: "00-03321" },
+                    { storeId: "st2", price: 152, code1c: "40118" },
+                    { storeId: "st4", price: 138, code1c: "ПР-6027" }
+                ]
+            },
+            {
+                id: "m5",
+                name: "Кабель ВВГнг-LS 3х2.5 ГОСТ (бухта 100м)",
+                unit: "бух.",
+                offers: [
+                    { storeId: "st1", price: 6850, code1c: "00-09410" },
+                    { storeId: "st3", price: 6690, code1c: "ЭЛ-325" }
+                ]
+            }
+        ];
+
+        // 3. КАТЕГОРИИ МАСТЕРОВ
+        const categoriesData = [
+            { name: "Сантехника и отопление", icon: "🚰", sub: "Котлы, трубы, смесители" },
+            { name: "Электрика", icon: "⚡", sub: "Проводка, щитки, розетки" },
+            { name: "Отделка и плитка", icon: "🧱", sub: "Плитка, штукатурка, обои" },
+            { name: "Кровля и заборы", icon: "🏠", sub: "Крыши, навесы, сварка" },
+            { name: "Ремонт техники", icon: "🧺", sub: "Стиралки, холодильники" },
+            { name: "Муж на час", icon: "🛠️", sub: "Мелкий бытовой ремонт" }
+        ];
+
+        // 4. БАЗА МАСТЕРОВ С РЕЙТИНГОМ
+        const mastersData = [
+            { name: "Алексей Морозов", category: "Сантехника и отопление", rating: "4.9", reviews: 18, exp: "Опыт 11 лет", desc: "Монтаж газовых котлов, разводка полипропилена, замена стояков и радиаторов.", phone: "+7 (918) 111-22-33" },
+            { name: "Дмитрий Ковалев", category: "Сантехника и отопление", rating: "4.8", reviews: 12, exp: "Опыт 7 лет", desc: "Установка смесителей, унитазов, устранение засоров по всему Кропоткину.", phone: "+7 (918) 444-55-66" },
+            { name: "Сергей Белов", category: "Электрика", rating: "5.0", reviews: 24, exp: "Опыт 14 лет", desc: "Замена проводки в домах и квартирах, сборка электрощитков, поиск обрывов.", phone: "+7 (918) 777-88-99" },
+            { name: "Виктор Савченко", category: "Отделка и плитка", rating: "4.9", reviews: 15, exp: "Опыт 10 лет", desc: "Укладка керамогранита и плитки, выравнивание стен, ремонт санузлов под ключ.", phone: "+7 (918) 222-33-44" }
+        ];
+
+        let smetaCart = [
+            { materialId: "m1", qty: 10 },
+            { materialId: "m2", qty: 5 }
+        ];
+        let currentCat = "";
+        let formOpenedTime = Date.now();
+
+        // Инициализация главной страницы
+        function initApp() {
+            // Рендер левой колонки баз (1/3 ширины)
+            const basesEl = document.getElementById("bases-list");
+            basesEl.innerHTML = storesData.map(st => `
+                <div class="base-card" onclick="openStoreModal('${st.id}')">
+                    <div class="base-name">${st.name}</div>
+                    <div class="base-addr">${st.address}</div>
+                    <div class="base-hint">Прайс и коды →</div>
+                </div>
+            `).join("");
+
+            // Рендер правой колонки категорий мастеров (2/3 ширины)
+            const catEl = document.getElementById("categories-grid");
+            catEl.innerHTML = categoriesData.map(c => `
+                <div class="cat-card" onclick="openCategory('${c.name}')">
+                    <div>
+                        <div class="cat-top">
+                            <span class="cat-icon">${c.icon}</span>
+                            <div class="cat-title">${c.name}</div>
+                        </div>
+                        <div class="cat-sub">${c.sub}</div>
+                    </div>
+                    <div class="cat-link">Выбрать мастера →</div>
+                </div>
+            `).join("");
+
+            // Заполнение выпадающего списка в калькуляторе
+            const selectEl = document.getElementById("calc-product-select");
+            selectEl.innerHTML = materialsData.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+
+            renderSmeta();
+        }
+
+        // Живой поиск материалов вверху страницы
+        function handleSearch() {
+            const query = document.getElementById("material-search").value.trim().toLowerCase();
+            const resBox = document.getElementById("search-results");
+            const clearBtn = document.getElementById("clear-btn");
+
+            if (!query) {
+                resBox.style.display = "none";
+                clearBtn.style.display = "none";
+                return;
+            }
+            clearBtn.style.display = "block";
+
+            const found = materialsData.filter(m => m.name.toLowerCase().includes(query));
+            if (found.length === 0) {
+                resBox.innerHTML = `<div style="font-size:13px; color:#64748B;">Ничего не найдено. Попробуйте написать короче: <b>цемент</b>, <b>профиль</b>, <b>штукатурка</b>.</div>`;
+                resBox.style.display = "block";
+                return;
+            }
+
+            resBox.innerHTML = found.map(m => {
+                const sortedOffers = [...m.offers].sort((a, b) => a.price - b.price);
+                const minPrice = sortedOffers[0].price;
+
+                return `
+                    <div class="res-item">
+                        <div class="res-title">${m.name}</div>
+                        ${sortedOffers.map(of => {
+                            const store = storesData.find(s => s.id === of.storeId);
+                            const isBest = of.price === minPrice;
+                            return `
+                                <div class="offer-row ${isBest ? 'offer-best' : ''}">
+                                    <div>
+                                        <strong>${store.name}</strong> <span style="color:#64748B; font-size:11px;">(${store.address})</span>
+                                        ${isBest ? '<span class="best-tag">Самая низкая цена</span>' : ''}
+                                    </div>
+                                    <div>
+                                        <span class="code-badge">Код: ${of.code1c}</span>
+                                        <strong style="margin-left:6px; font-size:14px;">${of.price} ₽</strong>
+                                    </div>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                `;
+            }).join("");
+            resBox.style.display = "block";
+        }
+
+        function clearSearch() {
+            document.getElementById("material-search").value = "";
+            handleSearch();
+        }
+
+        // Калькулятор сравнения цен по списку
+        function addToSmeta() {
+            const matId = document.getElementById("calc-product-select").value;
+            const qty = parseInt(document.getElementById("calc-qty-input").value) || 1;
+            const existing = smetaCart.find(item => item.materialId === matId);
+            if (existing) {
+                existing.qty += qty;
+            } else {
+                smetaCart.push({ materialId: matId, qty });
+            }
+            renderSmeta();
+        }
+
+        function removeFromSmeta(index) {
+            smetaCart.splice(index, 1);
+            renderSmeta();
+        }
+
+        function renderSmeta() {
+            const listEl = document.getElementById("smeta-list");
+            const compEl = document.getElementById("smeta-comparison");
+
+            if (smetaCart.length === 0) {
+                listEl.innerHTML = `<div style="font-size:13px; color:#64748B;">Список пуст. Добавьте материалы выше, чтобы сравнить цены по базам.</div>`;
+                compEl.innerHTML = "";
+                return;
+            }
+
+            listEl.innerHTML = smetaCart.map((item, idx) => {
+                const mat = materialsData.find(m => m.id === item.materialId);
+                return `
+                    <div class="smeta-item">
+                        <span><strong>${mat.name}</strong> — ${item.qty} ${mat.unit}</span>
+                        <button class="btn-del" onclick="removeFromSmeta(${idx})">✕</button>
+                    </div>
+                `;
+            }).join("");
+
+            // Расчет по каждой базе
+            const storeTotals = storesData.map(store => {
+                let total = 0;
+                let foundCount = 0;
+                let codesList = [];
+
+                smetaCart.forEach(item => {
+                    const mat = materialsData.find(m => m.id === item.materialId);
+                    const offer = mat.offers.find(o => o.storeId === store.id);
+                    if (offer) {
+                        total += offer.price * item.qty;
+                        foundCount++;
+                        codesList.push(`• ${mat.name.split('(')[0].trim()}: <b>Код ${offer.code1c}</b> (${item.qty} × ${offer.price} ₽)`);
+                    }
+                });
+
+                return { store, total, foundCount, codesList };
+            }).filter(r => r.foundCount > 0).sort((a, b) => {
+                if (b.foundCount !== a.foundCount) return b.foundCount - a.foundCount;
+                return a.total - b.total;
+            });
+
+            const bestTotal = storeTotals.length > 0 ? storeTotals[0].total : 0;
+
+            compEl.innerHTML = storeTotals.map((res, i) => `
+                <div class="store-result ${i === 0 ? 'winner' : ''}">
+                    <div class="store-res-head">
+                        <div>
+                            <div style="font-weight:800; font-size:15px;">${res.store.name}</div>
+                            <div style="font-size:11px; color:#64748B;">${res.store.address}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="store-total">${res.total.toLocaleString('ru-RU')} ₽</div>
+                            <div style="font-size:11px; color:${res.foundCount === smetaCart.length ? '#059669' : '#D97706'}; font-weight:700;">
+                                Найдено ${res.foundCount} из ${smetaCart.length} поз.
+                            </div>
+                        </div>
+                    </div>
+                    ${i === 0 ? '<div style="margin-bottom:6px;"><span class="best-tag">Самая выгодная корзина</span></div>' : ''}
+                    <div class="store-codes">
+                        <div style="font-weight:700; margin-bottom:3px;">Коды для кассы:</div>
+                        ${res.codesList.join("<br>")}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // Открытие прайса конкретной базы
+        function openStoreModal(storeId) {
+            const store = storesData.find(s => s.id === storeId);
+            document.getElementById("modal-base-title").innerText = store.name;
+            document.getElementById("modal-base-addr").innerText = store.address;
+
+            const itemsHtml = materialsData.map(m => {
+                const offer = m.offers.find(o => o.storeId === storeId);
+                if (!offer) return "";
+                return `
+                    <div class="offer-row" style="margin-bottom:8px;">
+                        <div style="font-weight:600; font-size:13px;">${m.name}</div>
+                        <div>
+                            <span class="code-badge">Код: ${offer.code1c}</span>
+                            <strong style="margin-left:6px;">${offer.price} ₽</strong>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("modal-base-items").innerHTML = itemsHtml || "<p>Прайс обновляется.</p>";
+            document.getElementById("base-modal").classList.remove("view-hidden");
+        }
+
+        // Переход в категорию мастеров
+        function openCategory(catName) {
+            currentCat = catName;
+            formOpenedTime = Date.now();
+            document.getElementById("home-view").classList.add("view-hidden");
+            document.getElementById("category-view").classList.remove("view-hidden");
+            document.getElementById("cat-page-title").innerText = catName;
+
+            const filtered = mastersData.filter(m => m.category === catName);
+            const container = document.getElementById("masters-container");
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="master-card" style="text-align:center; color:#64748B;">В этой категории пока добавляются мастера. Оставьте задачу слева — мы передадим её проверенным специалистам!</div>`;
+            } else {
+                container.innerHTML = filtered.map(m => `
+                    <div class="master-card">
+                        <div class="m-top">
+                            <div>
+                                <span class="m-name">${m.name}</span>
+                                <span class="m-badge">✔ Проверен</span>
+                                <div style="font-size:12px; color:#64748B; margin-top:2px;">${m.exp} • Кропоткин</div>
+                            </div>
+                            <div class="m-rating">★ ${m.rating}<div style="font-size:11px; color:#64748B; font-weight:400;">${m.reviews} отзывов</div></div>
+                        </div>
+                        <p class="m-desc">${m.desc}</p>
+                        <div class="m-actions">
+                            <button class="btn-dark" onclick="openDirectModal('${m.name}')">Предложить заказ</button>
+                            <a href="tel:${m.phone}" class="btn-phone">📞 ${m.phone}</a>
+                        </div>
+                    </div>
+                `).join("");
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function showHome() {
+            document.getElementById("category-view").classList.add("view-hidden");
+            document.getElementById("home-view").classList.remove("view-hidden");
+        }
+
+        function openDirectModal(masterName) {
+            formOpenedTime = Date.now();
+            document.getElementById("direct-master-name").innerText = "Исполнитель: " + masterName;
+            document.getElementById("direct-modal").classList.remove("view-hidden");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("view-hidden");
+        }
+
+        function changeCity() {
+            const val = document.getElementById("city-selector").value;
+            document.getElementById("city-label").innerText = val;
+        }
+
+        // Отправка формы с базовой защитой от спама (Honeypot + таймер)
+        function submitOrder(e, type) {
+            e.preventDefault();
+            const hp = e.target.querySelector('input[name="website_url"]').value;
+            if (hp !== "" || (Date.now() - formOpenedTime) < 2000) {
+                return; // Блокировка спам-бота
+            }
+            alert("Заявка принята в сервис Ремби (" + type + ")! На следующем шаге подключим мгновенную отправку в ваш Telegram-бот.");
+            e.target.reset();
+            closeModal('direct-modal');
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
